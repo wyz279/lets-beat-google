@@ -136,7 +136,37 @@ public class LanguageProcessor {
         FOOD_KEYWORDS.put("tl", Arrays.asList("pagkain", "restawran", "masarap", "inumin", "kape", "tsaa", "tinapay",
                 "isda", "karne", "kanin", "hapunan", "almusal", "tanghalian", "meryenda"));
     }
+
+    // Detect language roughly based on Unicode range or letter patterns.
+    public String detectLanguage(String text) {
+        if (text == null || text.isEmpty()) return "en";
+        if (text.matches(".*[\\u4E00-\\u9FFF].*")) return "zh";
+        if (text.matches(".*[\\u3040-\\u30FF].*")) return "ja";
+        if (text.matches(".*[\\uAC00-\\uD7AF].*")) return "ko";
+        if (text.matches(".*[\\u0600-\\u06FF].*")) return "ar";
+        if (text.matches(".*[а-яА-Я].*")) return "ru";
+        if (text.matches(".*[áéíóúñü].*")) return "es";
+        if (text.matches(".*[àâçéèêëîïôûùüÿœ].*")) return "fr";
+        return "en"; // Default fallback
+    }
+
+    // Returns food-related keywords based on detected language
+    public List<String> getFoodKeywords(String lang) {
+        return FOOD_KEYWORDS.getOrDefault(lang, FOOD_KEYWORDS.get("en"));
+    }
+
+    // Expands user's query by adding relevant food keywords in detected language.
+    public String expandQuery(String userInput) {
+        String lang = detectLanguage(userInput);
+        List<String> foodWords = getFoodKeywords(lang);
+        StringBuilder sb = new StringBuilder(userInput);
+        for (String k : foodWords) {
+            sb.append(" ").append(k);
+        }
+        return sb.toString();
+    }
 }
+
 
 
 
