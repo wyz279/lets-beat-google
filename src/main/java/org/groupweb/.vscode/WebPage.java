@@ -1,11 +1,26 @@
 
-import java.util.List;
-import java.util.Map;
+import java.io.IOException;
+import java.util.ArrayList;
 
 public class WebPage {
-    
+
     // attributes
-    private String url;
-    private String name;
-    private double score;
+	public String url;
+	public String name;
+	public WordCounter counter;
+	public double score;
+
+	// constructor
+	public WebPage(String url,String name){
+		this.url = url;
+		this.name = name;
+		this.counter = new WordCounter(url);	
+	}
+	
+    // methods
+	public void setScore(ArrayList<Keyword> keywords) throws IOException{
+		// 1. calculate the score of this webPage
+		this.score = counter.computeScore(keywords);    
+	}
+	
 }
