@@ -37,8 +37,31 @@ public class LanguageProcessor {
                 "boisson", "dessert", "pain", "vin", "bière", "café", "pâtisserie", "chocolat", "menu", "déjeuner",
                 "dîner", "petit déjeuner", "recette", "poisson", "fromage", "gâteau", "crêpe", "boucherie", "fruit"));
 
+        // German
+        FOOD_KEYWORDS.put("de", Arrays.asList("essen", "restaurant", "küche", "gericht", "lecker", "mittagessen",
+                "abendessen", "frühstück", "kaffee", "tee", "kuchen", "brot", "bier", "wein", "rezept", "speise",
+                "dessert", "fisch", "fleisch", "wurst", "käse", "suppe", "salat", "pizza", "hamburger", "bäckerei"));
+
+        // Arabic
+        FOOD_KEYWORDS.put("ar", Arrays.asList("طعام", "مطعم", "وجبة", "أكل", "لذيذ", "شهي", "مشروب", "قهوة", "شاي",
+                "حلويات", "خبز", "كعكة", "دجاج", "سمك", "لحم", "مطبوخ", "مشوي", "غداء", "عشاء", "فطور", "مطبوخ", "مائدة"));
+
+        // Russian
+        FOOD_KEYWORDS.put("ru", Arrays.asList("еда", "ресторан", "кухня", "вкусный", "обед", "ужин", "завтрак", "кофе",
+                "чай", "десерт", "пирог", "торт", "пицца", "рецепт", "барбекю", "суп", "рыба", "мясо", "вино", "сыр", "хлеб"));
+
+        // Italian
+        FOOD_KEYWORDS.put("it", Arrays.asList("cibo", "ristorante", "cucina", "pasto", "piatto", "delizioso", "caffè",
+                "vino", "pane", "pizza", "pasta", "gelato", "dolce", "pesce", "carne", "birra", "ricetta", "formaggio",
+                "antipasto", "dessert", "colazione", "pranzo", "cena", "frutta", "verdura"));
+
+        // Portuguese
+        FOOD_KEYWORDS.put("pt", Arrays.asList("comida", "restaurante", "cozinha", "prato", "delicioso", "saboroso",
+                "bebida", "café", "chá", "sobremesa", "bolo", "pão", "pizza", "carne", "peixe", "frango", "massa",
+                "cerveja", "vinho", "receita", "peixe", "lanche"));
     }
 }
+
 
 
 
