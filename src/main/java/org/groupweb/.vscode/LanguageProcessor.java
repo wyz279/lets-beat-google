@@ -26,8 +26,20 @@ public class LanguageProcessor {
         FOOD_KEYWORDS.put("ko", Arrays.asList("음식", "맛집", "요리", "식당", "식사", "맛있는", "커피", "음료", "디저트", "빵", "케이크",
                 "바베큐", "한식", "중식", "일식", "양식", "분식", "라면", "불고기", "김치", "떡볶이", "치킨", "냉면", "밥", "고기", "술",
                 "카페", "맛", "식사", "음식점"));
+
+        // Spanish
+        FOOD_KEYWORDS.put("es", Arrays.asList("comida", "restaurante", "cocina", "plato", "delicioso", "sabroso",
+                "café", "té", "postre", "pastel", "pan", "pizza", "hamburguesa", "receta", "mariscos", "barbacoa",
+                "carne", "pollo", "pescado", "ensalada", "bebida", "vino", "cerveza", "desayuno", "almuerzo", "cena"));
+
+        // French
+        FOOD_KEYWORDS.put("fr", Arrays.asList("nourriture", "restaurant", "cuisine", "plat", "délicieux", "repas",
+                "boisson", "dessert", "pain", "vin", "bière", "café", "pâtisserie", "chocolat", "menu", "déjeuner",
+                "dîner", "petit déjeuner", "recette", "poisson", "fromage", "gâteau", "crêpe", "boucherie", "fruit"));
+
     }
 }
+
 
 
 
