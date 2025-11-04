@@ -59,8 +59,54 @@ public class LanguageProcessor {
         FOOD_KEYWORDS.put("pt", Arrays.asList("comida", "restaurante", "cozinha", "prato", "delicioso", "saboroso",
                 "bebida", "café", "chá", "sobremesa", "bolo", "pão", "pizza", "carne", "peixe", "frango", "massa",
                 "cerveja", "vinho", "receita", "peixe", "lanche"));
+
+        // Hindi
+        FOOD_KEYWORDS.put("hi", Arrays.asList("भोजन", "रेस्टोरेंट", "खाना", "स्वादिष्ट", "पेय", "कॉफी", "चाय", "नाश्ता",
+                "दोपहर का भोजन", "रात का खाना", "मिठाई", "पकवान", "व्यंजन", "मसाला", "चावल", "सब्जी", "रोटी", "मांस", "करी"));
+
+        // Thai
+        FOOD_KEYWORDS.put("th", Arrays.asList("อาหาร", "ร้านอาหาร", "อร่อย", "กาแฟ", "ชา", "ขนม", "ของหวาน", "ข้าว",
+                "ผัดไทย", "ต้มยำ", "หมูกระทะ", "บาร์บีคิว", "ซีฟู้ด", "ไก่ทอด", "กาแฟ", "ชาเย็น"));
+
+        // Vietnamese
+        FOOD_KEYWORDS.put("vi", Arrays.asList("ẩm thực", "nhà hàng", "đồ ăn", "ngon", "món ăn", "cà phê", "trà",
+                "bánh", "phở", "bún", "cơm", "đồ uống", "thịt", "hải sản", "tráng miệng"));
+
+        // Indonesian
+        FOOD_KEYWORDS.put("id", Arrays.asList("makanan", "restoran", "lezat", "minuman", "kopi", "teh", "nasi",
+                "ayam", "ikan", "daging", "kue", "mie", "sate", "resep", "seafood", "sarapan"));
+
+        // Malay
+        FOOD_KEYWORDS.put("ms", Arrays.asList("makanan", "restoran", "minuman", "kopi", "teh", "lazat", "sedap",
+                "nasi", "ayam", "ikan", "mi", "kuih", "resepi", "sarapan", "makan malam"));
+
+        // Dutch
+        FOOD_KEYWORDS.put("nl", Arrays.asList("eten", "restaurant", "keuken", "gerecht", "lekker", "ontbijt",
+                "lunch", "diner", "koffie", "thee", "taart", "brood", "bier", "wijn", "recept"));
+
+        // Swedish
+        FOOD_KEYWORDS.put("sv", Arrays.asList("mat", "restaurang", "kök", "rätt", "läcker", "kaffe", "te", "kaka",
+                "bröd", "vin", "öl", "dessert", "recept", "middag", "lunch", "frukost"));
+
+        // Finnish
+        FOOD_KEYWORDS.put("fi", Arrays.asList("ruoka", "ravintola", "keittiö", "ateria", "herkullinen", "kahvi",
+                "tee", "leipä", "kakku", "viini", "olut", "jälkiruoka", "resepti"));
+
+        // Greek
+        FOOD_KEYWORDS.put("el", Arrays.asList("φαγητό", "εστιατόριο", "κουζίνα", "νόστιμο", "ποτό", "καφές",
+                "τσάι", "επιδόρπιο", "πίτσα", "ψάρι", "κρέας", "ψωμί", "κρασί", "μπύρα", "πρωινό"));
+
+        // Turkish
+        FOOD_KEYWORDS.put("tr", Arrays.asList("yemek", "restoran", "mutfak", "lezzetli", "kahve", "çay", "tatlı",
+                "ekmek", "pizza", "balık", "et", "tavuk", "sebze", "meyve", "çorba", "pilav", "tarif"));
+
+        // Polish
+        FOOD_KEYWORDS.put("pl", Arrays.asList("jedzenie", "restauracja", "kuchnia", "smaczny", "kawa", "herbata",
+                "ciasto", "chleb", "wino", "piwo", "zupa", "obiad", "śniadanie", "kolacja"));
+
     }
 }
+
 
 
 
