@@ -104,8 +104,40 @@ public class LanguageProcessor {
         FOOD_KEYWORDS.put("pl", Arrays.asList("jedzenie", "restauracja", "kuchnia", "smaczny", "kawa", "herbata",
                 "ciasto", "chleb", "wino", "piwo", "zupa", "obiad", "śniadanie", "kolacja"));
 
+        // Czech
+        FOOD_KEYWORDS.put("cs", Arrays.asList("jídlo", "restaurace", "kuchyně", "chutné", "káva", "čaj", "koláč",
+                "pivo", "víno", "polévka", "sýr", "ryba", "dezert", "recept"));
+
+        // Hungarian
+        FOOD_KEYWORDS.put("hu", Arrays.asList("étel", "étterem", "konyha", "ízletes", "kávé", "tea", "desszert",
+                "kenyér", "leves", "hús", "hal", "pizza", "sör", "bor", "recept"));
+
+        // Hebrew
+        FOOD_KEYWORDS.put("he", Arrays.asList("אוכל", "מסעדה", "ארוחה", "טעים", "קפה", "תה", "עוגה", "לחם",
+                "יין", "בירה", "דגים", "בשר", "קינוח", "תפריט"));
+
+        // Romanian
+        FOOD_KEYWORDS.put("ro", Arrays.asList("mâncare", "restaurant", "bucătărie", "gustos", "cafea", "ceai",
+                "desert", "pâine", "vin", "bere", "pește", "carne", "rețetă"));
+
+        // Ukrainian
+        FOOD_KEYWORDS.put("uk", Arrays.asList("їжа", "ресторан", "кухня", "смачно", "кава", "чай", "торт", "хліб",
+                "вино", "пиво", "риба", "м'ясо", "сир", "десерт"));
+
+        // Danish
+        FOOD_KEYWORDS.put("da", Arrays.asList("mad", "restaurant", "køkken", "lækker", "kaffe", "te", "kage", "brød",
+                "vin", "øl", "fisk", "kød", "ost", "dessert", "recept"));
+
+        // Norwegian
+        FOOD_KEYWORDS.put("no", Arrays.asList("mat", "restaurant", "kjøkken", "velsmakende", "kaffe", "te", "kake",
+                "brød", "vin", "øl", "fisk", "kjøtt", "ost", "dessert"));
+
+        // Tagalog / Filipino
+        FOOD_KEYWORDS.put("tl", Arrays.asList("pagkain", "restawran", "masarap", "inumin", "kape", "tsaa", "tinapay",
+                "isda", "karne", "kanin", "hapunan", "almusal", "tanghalian", "meryenda"));
     }
 }
+
 
 
 
