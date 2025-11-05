@@ -1,3 +1,5 @@
+package org.groupweb.vscode;
+
 import java.util.*;
 
 public class LanguageProcessor {
