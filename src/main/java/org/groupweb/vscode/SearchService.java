@@ -1,5 +1,13 @@
 package org.groupweb.vscode;
 
-public class SearchService{
+public class SearchService {
 
+    // attributes
+    public WebNode root;
+
+    // constructor
+    public SearchService(WebNode root) {
+        this.root = root;
+    }
 }
+
