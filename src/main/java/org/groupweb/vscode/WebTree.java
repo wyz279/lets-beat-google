@@ -1,5 +1,7 @@
-public class WebTree {
+package org.groupweb.vscode;
 
+public class WebTree {  
+    
     // attributes
     public WebNode root;
 
