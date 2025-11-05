@@ -1,3 +1,5 @@
+package org.groupweb.vscode;
+
 public class Keyword {
 
     // attributes
