@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Food Search Demo</title>
+</head>
+<body>
+  <h1>Food-Themed Search</h1>
+  <input id="q" type="text" placeholder="Enter keywords..." style="width:400px"/>
+  <button onclick="doSearch()">Search</button>
+  <div id="results"></div>
+
+  <script>
+    async function doSearch() {
+      const q = document.getElementById('q').value;
+      if (!q) return alert('Type something');
+      document.getElementById('results').innerText = 'Loading...';
+      try {
+        const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+        const json = await res.json();
+        const html = json.map(node => {
+          const page = node.webPage || node.webpage || {};
+          const score = node.nodeScore !== undefined ? node.nodeScore : node.node_score;
+          return `<div style="margin:10px;padding:8px;border:1px solid #ccc;">
+                    <a href="${page.url}" target="_blank">${page.name || page.url}</a>
+                    <div>score: ${score}</div>
+                    <div style="font-size:12px;color:#666">${page.url}</div>
+                  </div>`;
+        }).join('');
+        document.getElementById('results').innerHTML = html;
+      } catch (e) {
+        document.getElementById('results').innerText = 'Error: ' + e;
+      }
+    }
+  </script>
+</body>
+</html>
+//
