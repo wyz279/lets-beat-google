@@ -23,4 +23,16 @@ public class Main {
 
     }
 }
-//////////////
+/*各段原本在BmiApplicationTests.java中，不確定會不會用上，所以先丟這
+    import org.junit.jupiter.api.Test;
+    import org.springframework.boot.test.context.SpringBootTest;
+
+    @SpringBootTest
+    class BmiApplicationTests {
+
+        @Test
+        void contextLoads() {
+        }
+
+    }
+*/
