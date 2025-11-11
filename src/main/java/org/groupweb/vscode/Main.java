@@ -1,13 +1,16 @@
 package org.groupweb.vscode;
 
-import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
-import java.util.*;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+@SpringBootApplication
 public class Main {
 
     public static void main(String[] args) {
+        SpringApplication.run(Main.class, args);
 
         // Define Keywords
         List<Keyword> keywords = new ArrayList<>();
@@ -16,6 +19,7 @@ public class Main {
         keywords.add(new Keyword("delicious", 1.2));
         keywords.add(new Keyword("cuisine", 1.0));
 
+
+
     }
 }
-
