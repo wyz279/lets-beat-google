@@ -102,10 +102,21 @@ public class GoogleQuery {
 
         try {
             String q = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
-            String apiUrl = "https://www.googleapis.com/customsearch/v1?key=" + apiKey + "&cx=" + cx + "&num=10&q=" + q;
+
+            // ✔ 自動偵測語言
+            String lang = detectLanguage(query);
+
+            // ✔ 修正錯誤行（之前兩段黏在一起）
+            String apiUrl =
+                    "https://www.googleapis.com/customsearch/v1?key=" + apiKey +
+                    "&cx=" + cx +
+                    "&num=10&q=" + q +
+                    "&lr=lang_" + lang +
+                    "&hl=" + lang;
 
             ResponseEntity<Map<String, Object>> resp =
-                    restTemplate.getForEntity(apiUrl, (Class<Map<String, Object>>) (Class<?>) Map.class);
+                    restTemplate.getForEntity(apiUrl,
+                            (Class<Map<String, Object>>) (Class<?>) Map.class);
 
             Map<String, Object> body = resp.getBody();
             if (body == null) return results;
@@ -129,4 +140,19 @@ public class GoogleQuery {
         }
         return results;
     }
+
+    /** ✔ 簡易語言偵測：依 Unicode 分類 */
+    private String detectLanguage(String text) {
+
+        if (text.matches(".*[ก-๛].*")) return "th";       // 泰文
+        if (text.matches(".*[ぁ-ゟ゠-ヿ].*")) return "ja"; // 日文
+        if (text.matches(".*[가-힣].*")) return "ko";      // 韓文
+        if (text.matches(".*[\\u4E00-\\u9FFF].*")) return "zh-TW"; // 中文
+        if (text.matches(".*[А-Яа-яЁё].*")) return "ru";  // 俄文
+        if (text.matches(".*[äöüß].*")) return "de";      // 德文特殊字
+        if (text.matches(".*[áéíóúñ¿¡].*")) return "es";  // 西班牙語特殊字
+
+        return "en";  // 預設英文
+    }
+
 }
