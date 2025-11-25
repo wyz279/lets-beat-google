@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-Main<foodsearch>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "org.groupweb.vscode.Main",
+            "projectName": "foodsearch",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
