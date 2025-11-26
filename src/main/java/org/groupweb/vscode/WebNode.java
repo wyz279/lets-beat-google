@@ -34,8 +34,8 @@ public class WebNode {
     // setter
     public void setNodeScore(ArrayList<Keyword> keywords) throws IOException{
 		// 1. compute the score of this webPage
-		double webPageScore = webPage.computeScore(keywords);
-		// 2. set this score to initialize nodeScore
+		webPage.setScore(keywords);         // ← 改成這裡
+    	double webPageScore = webPage.score; // ← 從 score 屬性拿值		// 2. set this score to initialize nodeScore
 		this.nodeScore = webPageScore;
 		// 3. nodeScore must be the score of this webPage plus all children's nodeScore
 		for(WebNode child : children){
