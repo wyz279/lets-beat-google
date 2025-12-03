@@ -15,7 +15,7 @@ public class WebPage {
 	public WebPage(String url,String name){
 		this.url = url;
 		this.name = name;
-		this.counter = new WordCounter(url);	
+		this.counter = new WordCounter(new WebNode(this));	
 	}
 	
     // methods
