@@ -9,17 +9,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.URL;
-import java.net.URLConnection;
-import java.net.URLEncoder;
+import java.io.*;
+import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * GoogleQuery Service for fetching search results.
@@ -155,4 +148,62 @@ public class GoogleQuery {
         return "en";  // 預設英文
     }
 
+    // 抓取Google下方關鍵字
+    public List<String> fetchRelatedKeywords(String query) {
+        List<String> related = new ArrayList<>();
+        try {
+            String content = fetchContent(query); // 用原本 fetchContent
+            Document doc = Jsoup.parse(content);
+            Elements items = doc.select("a.K8tyEc"); // Google 建議搜尋的連結
+            for (Element e : items) {
+                String text = e.text();
+                if (text != null && !text.isEmpty()) related.add(text);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return related;
+    }
+    private String fetchContent(String query) throws IOException {
+    String encodeKeyword = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
+    String url = "https://www.google.com/search?q=" + encodeKeyword + "&oe=utf8&num=20";
+
+    StringBuilder retVal = new StringBuilder();
+    URL u = new URL(url);
+    URLConnection conn = u.openConnection();
+    conn.setRequestProperty("User-agent", "Chrome/107.0.5304.107");
+
+    try (InputStream in = conn.getInputStream();
+         InputStreamReader inReader = new InputStreamReader(in, StandardCharsets.UTF_8);
+         BufferedReader bufReader = new BufferedReader(inReader)) {
+            String line;
+            while ((line = bufReader.readLine()) != null) {
+                retVal.append(line);
+            }
+    }
+    return retVal.toString();
+    }
+    public List<String> fetchFooterSuggestions(String query) {
+    List<String> suggestions = new ArrayList<>();
+    try {
+        String encodeKeyword = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
+        String url = "https://www.google.com/search?q=" + encodeKeyword + "&num=20";
+
+        String content = fetchContent(url); // fetchContent 可用不帶參數的方法，也可以改成帶 URL
+
+        Document doc = Jsoup.parse(content);
+
+        // Google 建議搜尋通常在下方的 <a> 標籤，class 可能變動
+        Elements items = doc.select("a"); 
+        for (Element e : items) {
+            String text = e.text().trim();
+            if (!text.isEmpty() && !text.equalsIgnoreCase(query)) {
+                suggestions.add(text);
+            }
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    return suggestions;
+}
 }
