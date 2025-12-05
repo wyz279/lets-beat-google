@@ -1,4 +1,4 @@
-package org.groupweb.vscode;
+/*package org.groupweb.vscode;
 
 import java.util.Collections;
 import java.util.Map;
@@ -39,5 +39,31 @@ public class SearchService {
             }
         }
         return Collections.emptyMap();
+    }
+}*/
+
+package org.groupweb.vscode;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class SearchService {
+
+    @Autowired(required = false)
+    private GoogleQuery googleQuery;
+
+    public List<Map<String, String>> search(String q) {
+        if (q == null || q.trim().isEmpty()) return Collections.emptyList();
+        try {
+            return googleQuery.queryByApiWithDetails(q);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
     }
 }
