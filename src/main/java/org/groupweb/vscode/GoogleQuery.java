@@ -1,4 +1,4 @@
-package org.groupweb.vscode;
+/*package org.groupweb.vscode;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -25,7 +25,8 @@ import java.util.Map;
  * GoogleQuery Service for fetching search results.
  * Supports both Jsoup scraping and Google Custom Search API.
  */
-@Service
+
+/*@Service
 public class GoogleQuery {
 
     private final RestTemplate restTemplate;
@@ -72,7 +73,7 @@ public class GoogleQuery {
         return retVal.toString();
     }
 
-    /** 原始 Jsoup 版本爬蟲 */
+    // 原始 Jsoup 版本爬蟲 
     public HashMap<String, String> query() throws IOException {
         if (content == null) {
             content = fetchContent();
@@ -91,7 +92,7 @@ public class GoogleQuery {
         return retVal;
     }
 
-    /** ✅ 新增的 Google Custom Search API 版本 */
+    // ✅ 新增的 Google Custom Search API 版本 
     public Map<String, String> queryByApi(String query) {
         Map<String, String> results = new HashMap<>();
 
@@ -141,7 +142,7 @@ public class GoogleQuery {
         return results;
     }
 
-    /** ✔ 簡易語言偵測：依 Unicode 分類 */
+    // ✔ 簡易語言偵測：依 Unicode 分類 
     private String detectLanguage(String text) {
 
         if (text.matches(".*[ก-๛].*")) return "th";       // 泰文
@@ -155,4 +156,88 @@ public class GoogleQuery {
         return "en";  // 預設英文
     }
 
+}*/
+
+package org.groupweb.vscode;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.http.ResponseEntity;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+@Service
+public class GoogleQuery {
+
+    private final RestTemplate restTemplate;
+
+    @Value("${google.cse.apiKey:}")
+    private String apiKey;
+
+    @Value("${google.cse.cx:}")
+    private String cx;
+
+    public GoogleQuery() {
+        this.restTemplate = new RestTemplate();
+    }
+
+    // ✅ 新方法：返回標題、連結、摘要、日期（有的才顯示）
+    public List<Map<String, String>> queryByApiWithDetails(String query) {
+        List<Map<String, String>> results = new ArrayList<>();
+        if (apiKey == null || apiKey.isEmpty() || cx == null || cx.isEmpty()) return results;
+
+        try {
+            String q = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
+            String apiUrl = "https://www.googleapis.com/customsearch/v1?key=" + apiKey +
+                    "&cx=" + cx + "&num=10&q=" + q + "&hl=auto";
+
+            ResponseEntity<Map<String, Object>> resp =
+                    restTemplate.getForEntity(apiUrl,
+                            (Class<Map<String, Object>>) (Class<?>) Map.class);
+
+            Map<String, Object> body = resp.getBody();
+            if (body == null) return results;
+
+            Object itemsObj = body.get("items");
+            if (itemsObj instanceof List) {
+                for (Object itemObj : (List<?>) itemsObj) {
+                    if (itemObj instanceof Map) {
+                        Map<String, Object> item = (Map<String, Object>) itemObj;
+                        String title = item.getOrDefault("title", "").toString();
+                        String link = item.getOrDefault("link", "").toString();
+                        String snippet = item.getOrDefault("snippet", "").toString();
+                        String date = "";
+
+                        // 嘗試抓日期
+                        Object pagemap = item.get("pagemap");
+                        if (pagemap instanceof Map) {
+                            Object metatagsObj = ((Map<?, ?>) pagemap).get("metatags");
+                            if (metatagsObj instanceof List && !((List<?>) metatagsObj).isEmpty()) {
+                                Object meta0 = ((List<?>) metatagsObj).get(0);
+                                if (meta0 instanceof Map) {
+                                    date = ((Map<?, ?>) meta0).getOrDefault("article:published_time", "").toString();
+                                }
+                            }
+                        }
+
+                        if (!title.isEmpty() && !link.isEmpty()) {
+                            Map<String, String> resultItem = new HashMap<>();
+                            resultItem.put("title", title);
+                            resultItem.put("link", link);
+                            resultItem.put("snippet", snippet);
+                            if (!date.isEmpty()) resultItem.put("date", date);
+                            results.add(resultItem);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return results;
+    }
 }
+
