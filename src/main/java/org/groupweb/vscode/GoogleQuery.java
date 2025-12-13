@@ -9,17 +9,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.URL;
-import java.net.URLConnection;
-import java.net.URLEncoder;
+import java.io.*;
+import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * GoogleQuery Service for fetching search results.
@@ -155,7 +150,6 @@ public class GoogleQuery {
 
         return "en";  // 預設英文
     }
-
 }*/
 
 package org.groupweb.vscode;
@@ -169,6 +163,20 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.select.Elements;
+import org.jsoup.nodes.Element;
+
+/**
+ * ✅ GoogleQuery
+ * - 提供兩種搜尋功能：
+ *   1. 使用 Google Custom Search API 取得標題、連結、摘要、日期
+ *   2. 使用 Jsoup 抓取 Google 搜尋頁面中的相關關鍵字與建議搜尋
+ */
 @Service
 public class GoogleQuery {
 
@@ -184,7 +192,10 @@ public class GoogleQuery {
         this.restTemplate = new RestTemplate();
     }
 
-    // ✅ 新方法：返回標題、連結、摘要、日期（有的才顯示）
+    /**
+     * ✅ 使用 Google Custom Search API 查詢結果
+     * 回傳每筆包含 title, link, snippet, date（若有）
+     */
     public List<Map<String, String>> queryByApiWithDetails(String query) {
         List<Map<String, String>> results = new ArrayList<>();
         if (apiKey == null || apiKey.isEmpty() || cx == null || cx.isEmpty()) return results;
@@ -202,42 +213,116 @@ public class GoogleQuery {
             if (body == null) return results;
 
             Object itemsObj = body.get("items");
-            if (itemsObj instanceof List) {
-                for (Object itemObj : (List<?>) itemsObj) {
-                    if (itemObj instanceof Map) {
-                        Map<String, Object> item = (Map<String, Object>) itemObj;
-                        String title = item.getOrDefault("title", "").toString();
-                        String link = item.getOrDefault("link", "").toString();
-                        String snippet = item.getOrDefault("snippet", "").toString();
-                        String date = "";
+            if (itemsObj instanceof List<?>) {
+    for (Object itemObj : (List<?>) itemsObj) {
+        if (itemObj instanceof Map<?, ?>) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> itemMap = (Map<String, Object>) itemObj;
 
-                        // 嘗試抓日期
-                        Object pagemap = item.get("pagemap");
-                        if (pagemap instanceof Map) {
-                            Object metatagsObj = ((Map<?, ?>) pagemap).get("metatags");
-                            if (metatagsObj instanceof List && !((List<?>) metatagsObj).isEmpty()) {
-                                Object meta0 = ((List<?>) metatagsObj).get(0);
-                                if (meta0 instanceof Map) {
-                                    date = ((Map<?, ?>) meta0).getOrDefault("article:published_time", "").toString();
-                                }
-                            }
-                        }
+            String title = String.valueOf(itemMap.get("title") != null ? itemMap.get("title") : "");
+            String link = String.valueOf(itemMap.get("link") != null ? itemMap.get("link") : "");
+            String snippet = String.valueOf(itemMap.get("snippet") != null ? itemMap.get("snippet") : "");
+            String date = "";
 
-                        if (!title.isEmpty() && !link.isEmpty()) {
-                            Map<String, String> resultItem = new HashMap<>();
-                            resultItem.put("title", title);
-                            resultItem.put("link", link);
-                            resultItem.put("snippet", snippet);
-                            if (!date.isEmpty()) resultItem.put("date", date);
-                            results.add(resultItem);
-                        }
+            // 嘗試抓日期 (從 metatags 內的 article:published_time)
+            Object pagemap = itemMap.get("pagemap");
+            if (pagemap instanceof Map<?, ?> pagemapMap) {
+                Object metatagsObj = pagemapMap.get("metatags");
+                if (metatagsObj instanceof List<?> metatagsList && !metatagsList.isEmpty()) {
+                    Object meta0 = metatagsList.get(0);
+                    if (meta0 instanceof Map<?, ?> metaMap) {
+                        Object time = metaMap.get("article:published_time");
+                        if (time != null) date = String.valueOf(time);
                     }
                 }
             }
+
+            if (!title.isEmpty() && !link.isEmpty()) {
+                Map<String, String> resultItem = new LinkedHashMap<>();
+                resultItem.put("title", title);
+                resultItem.put("link", link);
+                resultItem.put("snippet", snippet);
+                if (!date.isEmpty()) resultItem.put("date", date);
+                results.add(resultItem);
+            }
+        }
+    }
+}
+
         } catch (Exception e) {
             e.printStackTrace();
         }
         return results;
     }
+
+    /**
+     * ✅ 從 Google 頁面下方擷取「相關搜尋關鍵字」
+     * （純爬蟲方式，無需 API key）
+     */
+    public List<String> fetchRelatedKeywords(String query) {
+        List<String> related = new ArrayList<>();
+        try {
+            String content = fetchContent(query);
+            Document doc = Jsoup.parse(content);
+            Elements items = doc.select("a.K8tyEc"); // Google 建議搜尋的 class
+            for (Element e : items) {
+                String text = e.text();
+                if (text != null && !text.isEmpty()) related.add(text);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return related;
+    }
+
+    /**
+     * ✅ 抓取 Google 頁面 HTML
+     */
+    private String fetchContent(String query) throws Exception {
+        String encodeKeyword = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
+        String url = "https://www.google.com/search?q=" + encodeKeyword + "&oe=utf8&num=20";
+        return Jsoup.connect(url)
+                .userAgent("Mozilla/5.0 (compatible; WebSearcher/1.0)")
+                .timeout(5000)
+                .get()
+                .html();
+    }
+
+    /**
+     * ✅ 從 Google Suggest API 取得自動補齊建議
+     */
+    public List<String> getRelatedSuggestions(String query, int maxCount) {
+        try {
+            if (query == null || query.trim().isEmpty()) return Collections.emptyList();
+            String url = "https://suggestqueries.google.com/complete/search?client=firefox&q="
+                    + URLEncoder.encode(query, StandardCharsets.UTF_8.name());
+            String resp = restTemplate.getForObject(url, String.class);
+            if (resp == null || resp.isEmpty()) return Collections.emptyList();
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(resp);
+            JsonNode suggestionsNode = root.path(1);
+            if (!suggestionsNode.isArray()) return Collections.emptyList();
+
+            List<String> suggestions = new ArrayList<>();
+            for (JsonNode s : suggestionsNode) {
+                suggestions.add(s.asText());
+                if (suggestions.size() >= maxCount) break;
+            }
+            return suggestions.stream()
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .distinct()
+                    .toList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    // Overload: 預設取 5 筆建議
+    public List<String> getRelatedSuggestions(String query) {
+        return getRelatedSuggestions(query, 5);
+    }
 }
+
 
