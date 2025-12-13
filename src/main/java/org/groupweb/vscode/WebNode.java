@@ -34,13 +34,14 @@ public class WebNode {
     // setter
     public void setNodeScore(ArrayList<Keyword> keywords) throws IOException{
 		// 1. compute the score of this webPage
-		webPage.setScore(keywords);         // ← 改成這裡
-    	double webPageScore = webPage.score; // ← 從 score 屬性拿值		// 2. set this score to initialize nodeScore
+		webPage.setScore(keywords);
+    	double webPageScore = webPage.score; // grab computed score
+		// 2. initialize nodeScore with self score
 		this.nodeScore = webPageScore;
-		// 3. nodeScore must be the score of this webPage plus all children's nodeScore
+		// 3. accumulate weighted children nodeScore (postorder traversal)
 		for(WebNode child : children){
 			child.setNodeScore(keywords);
-			this.nodeScore += child.nodeScore;
+			this.nodeScore += child.nodeScore * 0.6; // apply decay weight 0.6
 		}
 	}
 

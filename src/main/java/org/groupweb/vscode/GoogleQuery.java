@@ -13,6 +13,8 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * GoogleQuery Service for fetching search results.
@@ -206,4 +208,41 @@ public class GoogleQuery {
     }
     return suggestions;
 }
+
+    /**
+     * Fetch related suggestion keywords from Google Suggest endpoint.
+     * Returns up to maxCount distinct suggestions.
+     */
+    public List<String> getRelatedSuggestions(String query, int maxCount) {
+        try {
+            if (query == null || query.trim().isEmpty()) return Collections.emptyList();
+            String url = "https://suggestqueries.google.com/complete/search?client=firefox&q="
+                    + URLEncoder.encode(query, StandardCharsets.UTF_8.name());
+            String resp = restTemplate.getForObject(url, String.class);
+            if (resp == null || resp.isEmpty()) return Collections.emptyList();
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(resp);
+            JsonNode suggestionsNode = root.path(1);
+            if (!suggestionsNode.isArray()) return Collections.emptyList();
+
+            List<String> suggestions = new ArrayList<>();
+            for (JsonNode s : suggestionsNode) {
+                suggestions.add(s.asText());
+                if (suggestions.size() >= maxCount) break;
+            }
+            return suggestions.stream()
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .distinct()
+                    .collect(java.util.stream.Collectors.toList());
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    // convenience overload with default maxCount
+    public List<String> getRelatedSuggestions(String query) {
+        return getRelatedSuggestions(query, 5);
+    }
 }

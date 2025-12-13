@@ -5,9 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @RestController
 public class SearchController {
@@ -21,49 +19,70 @@ public class SearchController {
         this.googleQuery = googleQuery;
     }
 
-    // Expose GET /search?q=... returning title->url map
+    /**
+     * Simple search: return Google results as-is (title -> url map).
+     * GET /search?q=KEYWORD
+     */
     @GetMapping("/search")
     public Map<String, String> search(@RequestParam(name = "q", required = false) String q) {
         if (q == null || q.trim().isEmpty()) return Collections.emptyMap();
 
         try {
-            // 原本搜尋結果
             Map<String, String> res = searchService.search(q);
-
-            // ---- 延伸功能：抓 Google 建議搜尋並存進 LanguageProcessor ----
-            List<String> relatedKeywords = googleQuery.fetchRelatedKeywords(q);
-            if (!relatedKeywords.isEmpty()) {
-                LanguageProcessor lp = new LanguageProcessor();
-                lp.expandQuery(q, relatedKeywords);  // 僅存資料，不影響回傳
-            }
-            // ----------------------------------------------------------------
-
-            // 原本回傳結果不變
-            if (res != null && !res.isEmpty()) return res;
-            return googleQuery.queryByApi(q);
+            return res != null && !res.isEmpty() ? res : googleQuery.queryByApi(q);
         } catch (Exception e) {
             return Collections.emptyMap();
         }
     }
-   /*@GetMapping("/search")
-    public Map<String, String> search(@RequestParam(name = "q", required = false) String q) {
-        if (q == null || q.trim().isEmpty()) return Collections.emptyMap();
+
+    /**
+     * Advanced search with crawl + scoring + ranking.
+     * GET /crawlSearch?q=KEYWORD&depth=2
+     * Returns list of {url, title, score} sorted by score descending.
+     */
+    @GetMapping("/crawlSearch")
+    public List<Map<String, Object>> crawlSearch(
+            @RequestParam(name = "q", required = false) String q,
+            @RequestParam(name = "depth", defaultValue = "2") int depth) {
+
+        if (q == null || q.trim().isEmpty()) return Collections.emptyList();
 
         try {
-            Map<String, String> res = searchService.search(q);
-
-            // ---- 測試用：抓下方建議搜尋，暫時顯示在最前面 ----
-            List<String> footerSuggestions = googleQuery.fetchFooterSuggestions(q);
-            if (!footerSuggestions.isEmpty()) {
-                String suggestionsStr = String.join(" | ", footerSuggestions);
-                res.put("🔑 建議搜尋", suggestionsStr); // 只做測試顯示
+            // Step 1: Get first Google result as seed URL
+            Map<String, String> googleResults = searchService.search(q);
+            if (googleResults == null || googleResults.isEmpty()) {
+                return Collections.emptyList();
             }
-            // ----------------------------------------------------------------
 
-            if (res != null && !res.isEmpty()) return res;
-            return googleQuery.queryByApi(q);
+            String seedUrl = googleResults.values().iterator().next();
+            String seedTitle = googleResults.keySet().iterator().next();
+
+            // Step 2: Build keyword list from query
+            List<Keyword> keywords = buildKeywordListFromQuery(q);
+
+            // Step 3: Crawl, score, and sort
+            List<Map<String, Object>> results = searchService.searchWithCrawl(q, seedUrl, depth, keywords);
+
+            return results;
+
         } catch (Exception e) {
-            return Collections.emptyMap();
+            return Collections.emptyList();
         }
-    }*/
+    }
+
+    /**
+     * Simple keyword list: split query by spaces, each becomes a Keyword with weight 1.0.
+     */
+    private List<Keyword> buildKeywordListFromQuery(String q) {
+        List<Keyword> keywords = new ArrayList<>();
+        if (q == null || q.isEmpty()) return keywords;
+
+        String[] terms = q.trim().split("\\s+");
+        for (String term : terms) {
+            if (!term.isEmpty()) {
+                keywords.add(new Keyword(term, 1.0));
+            }
+        }
+        return keywords;
+    }
 }

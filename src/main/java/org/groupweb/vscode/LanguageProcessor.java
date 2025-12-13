@@ -1,7 +1,9 @@
 package org.groupweb.vscode;
 
 import java.util.*;
+import org.springframework.stereotype.Component;
 
+@Component
 public class LanguageProcessor {
 
     // Multilingual Lexicon Map 
