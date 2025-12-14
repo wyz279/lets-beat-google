@@ -1,31 +1,34 @@
 package org.groupweb.vscode;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class FoodQueryNormalizer {
 
-    // 多語言食物關鍵詞
-    private static final String MULTI_FOOD_KEYWORDS = 
-        "food 美食 食べ物 음식 comida nourriture";
+    @Autowired
+    private LanguageProcessor languageProcessor;
 
-    // 將使用者輸入轉成一定要包含食物相關的查詢
     public String normalizeToFood(String userInput) {
         if (userInput == null || userInput.trim().isEmpty()) {
-            return MULTI_FOOD_KEYWORDS;
+            return "美食";
+        }
+        
+        // 移除特殊符號，只留文字
+        String cleaned = userInput.replaceAll("[^\\p{L}\\p{N}\\s]+", "").trim();
+
+        // 偵測語言
+        String lang = languageProcessor.detectLanguage(cleaned);
+        
+        // ★★★ 關鍵：只加一個詞，不要加一長串 ★★★
+        String suffix = "";
+        switch (lang) {
+            case "zh": suffix = " 美食"; break;
+            case "ja": suffix = " グルメ"; break;
+            case "ko": suffix = " 맛집"; break;
+            default:   suffix = " food"; break;
         }
 
-        // 移除明顯亂碼，只保留文字與數字
-        String cleaned = userInput.replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
-
-        // 若文字太短或看起來亂碼 → 補上食物關鍵詞
-        if (cleaned.length() <= 1) {
-            return MULTI_FOOD_KEYWORDS;
-        }
-
-        // 永遠加上多語言食物關鍵詞
-        return cleaned + " " + MULTI_FOOD_KEYWORDS;
+        return cleaned + suffix;
     }
 }
-
-

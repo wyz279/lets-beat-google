@@ -6,13 +6,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class LanguageProcessor {
 
-    // Multilingual Lexicon Map 
+    // 多國語言美食詞庫 (用來給爬蟲算分 Scroring 使用)
     private final Map<String, List<String>> FOOD_KEYWORDS = new HashMap<>();
-    // 新增 auto-expanded keywords 結構
-    private final Map<String, List<String>> AUTO_EXPANDED_KEYWORDS = new HashMap<>();
 
     public LanguageProcessor() {
-
         // English
         FOOD_KEYWORDS.put("en", Arrays.asList("food", "restaurant", "cuisine", "meal", "dining", "tasty", "delicious",
                 "snack", "dessert", "drink", "coffee", "tea", "cake", "bread", "pizza", "burger", "barbecue", "recipe",
@@ -143,7 +140,9 @@ public class LanguageProcessor {
                 "isda", "karne", "kanin", "hapunan", "almusal", "tanghalian", "meryenda"));
     }
 
-    // Detect language roughly based on Unicode range or letter patterns.
+    /**
+     * Detect language roughly based on Unicode range or letter patterns.
+     */
     public String detectLanguage(String text) {
         if (text == null || text.isEmpty()) return "en";
         if (text.matches(".*[\\u4E00-\\u9FFF].*")) return "zh";
@@ -156,60 +155,11 @@ public class LanguageProcessor {
         return "en"; // Default fallback
     }
 
-    /* 抓取google下方關鍵字 */
-    // Returns food-related keywords based on detected language
+    /**
+     * Returns food-related keywords based on detected language
+     * (用於爬蟲算分 Scoring)
+     */
     public List<String> getFoodKeywords(String lang) {
         return FOOD_KEYWORDS.getOrDefault(lang, FOOD_KEYWORDS.get("en"));
     }
-
-    // Expands user's query by adding relevant food keywords in detected language.
-    public String expandQuery(String userInput) {
-        String lang = detectLanguage(userInput);
-        List<String> foodWords = getFoodKeywords(lang);
-        StringBuilder sb = new StringBuilder(userInput);
-        for (String k : foodWords) {
-            sb.append(" ").append(k);
-        }
-        return sb.toString();
-    }
-    public void addAutoExpandedKeywords(String lang, List<String> keywords) {
-    if (keywords != null && !keywords.isEmpty()) AUTO_EXPANDED_KEYWORDS.put(lang, keywords);
-    }
-    public List<String> getAutoExpandedKeywords(String lang) {
-    return AUTO_EXPANDED_KEYWORDS.getOrDefault(lang, new ArrayList<>());
-    }
-
-        // 保留原本 expandQuery
-        public String expandQuery(String userInput, List<String> googleKeywords) {
-        String lang = detectLanguage(userInput);
-        List<String> foodWords = getFoodKeywords(lang);
-
-        StringBuilder sb = new StringBuilder(userInput);
-
-        // 加入 Google 建議搜尋
-        if (googleKeywords != null) {
-                for (String k : googleKeywords) sb.append(" ").append(k);
-        }
-
-        // 加入內建美食詞庫
-        if (foodWords != null) {
-                for (String k : foodWords) sb.append(" ").append(k);
-        }
-
-        // 儲存到 AUTO_EXPANDED_KEYWORDS
-        List<String> combined = new ArrayList<>();
-        if (googleKeywords != null) combined.addAll(googleKeywords);
-        if (foodWords != null) combined.addAll(foodWords);
-        addAutoExpandedKeywords(lang, combined);
-
-        return sb.toString();
-        }
 }
-
-
-
-
-
-
-
-
