@@ -108,6 +108,7 @@ public class SearchService {
             Document doc = Jsoup.connect(node.webPage.url)
                     .userAgent(USER_AGENT)
                     .timeout(TIMEOUT_MS)
+                    .ignoreContentType(true)
                     .get();
 
             Elements links = doc.select("a[href]");
