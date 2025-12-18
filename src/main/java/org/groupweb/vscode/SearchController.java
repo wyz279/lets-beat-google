@@ -4,87 +4,119 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.*;
 
 @RestController
 public class SearchController {
 
     private final SearchService searchService;
-    private final GoogleQuery googleQuery;
+    private final LlmService llmService;             // 1. 改用 LlmService
+    private final LanguageProcessor languageProcessor; // 用來拿通用的英文食物詞庫
 
     @Autowired
-    public SearchController(SearchService searchService, GoogleQuery googleQuery) {
+    public SearchController(SearchService searchService, 
+                            LlmService llmService,
+                            LanguageProcessor languageProcessor) {
         this.searchService = searchService;
-        this.googleQuery = googleQuery;
+        this.llmService = llmService;
+        this.languageProcessor = languageProcessor;
     }
 
     /**
-     * ✅ 基本搜尋：使用 Google Custom Search API
-     * GET /search?q=KEYWORD
-     * 回傳 Map<title, link>
+     * 一般搜尋 (不爬蟲)
      */
     @GetMapping("/search")
-    public Map<String, String> search(@RequestParam(name = "q", required = false) String q) {
+    public Map<String, String> search(@RequestParam(name = "q") String q) {
         if (q == null || q.trim().isEmpty()) return Collections.emptyMap();
+        
+        // 1. LLM 翻譯：把 "火鍋" -> "Hot Pot"
+        String translatedQuery = llmService.translateToEnglishSearchTerm(q);
+        System.out.println("DEBUG: LLM 翻譯 [" + q + "] -> [" + translatedQuery + "]");
 
-        try {
-            Map<String, String> res = searchService.searchAsMap(q);
-            return res != null && !res.isEmpty() ? res : Collections.emptyMap();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return Collections.emptyMap();
-        }
+        // 2. 用英文去搜
+        return searchService.searchAsMap(translatedQuery);
     }
 
     /**
-     * ✅ 進階搜尋：爬取多層網頁並計算分數
-     * GET /crawlSearch?q=KEYWORD&depth=2
+     * 進階搜尋 (爬蟲 + 算分)
      */
     @GetMapping("/crawlSearch")
     public List<Map<String, Object>> crawlSearch(
-            @RequestParam(name = "q", required = false) String q,
+            @RequestParam(name = "q") String q,
             @RequestParam(name = "depth", defaultValue = "2") int depth) {
 
         if (q == null || q.trim().isEmpty()) return Collections.emptyList();
 
         try {
-            // Step 1: 取得 Google 結果作為種子 URL
-            Map<String, String> googleResults = searchService.searchAsMap(q);
+            // ==========================================
+            // Step 1: LLM 翻譯 (核心修改)
+            // ==========================================
+            // 把使用者的輸入 (不管是中文、印尼文) 通通轉成英文關鍵字
+            String translatedQuery = llmService.translateToEnglishSearchTerm(q);
+            System.out.println("DEBUG: LLM 翻譯 [" + q + "] -> [" + translatedQuery + "]");
+            
+            
+            // ==========================================
+            // Step 2: Google 搜尋 (只用核心翻譯字)
+            // ==========================================
+            // 邏輯：LLM 回傳 "核心字 | 擴充字"，我們搜尋時只用 "核心字"，避免條件太嚴格搜不到
+            String[] sections = translatedQuery.split("\\|");
+            String coreQuery = sections[0].trim(); // 只拿 "NCCU Hot Pot"
+
+            System.out.println("DEBUG: Google 搜尋關鍵字: [" + coreQuery + "]");
+            
+           
+            Map<String, String> googleResults = searchService.searchAsMap(coreQuery);
+            
             if (googleResults == null || googleResults.isEmpty()) {
                 return Collections.emptyList();
             }
+            // 取得第一筆網址當作爬蟲起點
+            String seedUrl = googleResults.values().iterator().next(); 
+          
+           // ==========================================
+// Step 3: 建立「評分用」的關鍵字列表 (修正版)
+// ==========================================
+List<Keyword> scoringKeywords = new ArrayList<>();
 
-            String seedUrl = googleResults.values().iterator().next();
-            String seedTitle = googleResults.keySet().iterator().next();
+// 3.1 處理 LLM 翻譯的核心字 (例如 "NCCU Hot Pot") -> 權重給最高 5.0
+// ★★★ 關鍵修正：拆開字串，讓 "NCCU" 和 "Hot" 可以分開算分 ★★★
+String[] coreTokens = translatedQuery.split("\\s+"); // 用空白切割
+for (String token : coreTokens) {
+    // 排除太短的字 (如 "a", "the")
+    if (token.length() > 2) { 
+        scoringKeywords.add(new Keyword(token, 5.0)); // 核心字給 5 分
+    }
+}
 
-            // Step 2: 建立關鍵字列表
-            List<Keyword> keywords = buildKeywordListFromQuery(q);
+// 3.2 加入 Google 相關搜尋詞，權重 1.0
+GoogleQuery googleQuery = new GoogleQuery();
+List<String> relatedKeywords = googleQuery.fetchRelatedKeywords(translatedQuery);
+System.out.println("DEBUG: Google 相關搜尋詞 -> " + relatedKeywords);
+    if (relatedKeywords != null) {
+        for (String relatedWord : relatedKeywords) {
+            scoringKeywords.add(new Keyword(relatedWord, 1.0));
+        }
+        }
 
-            // Step 3: 爬取並計算結果
-            List<Map<String, Object>> results = searchService.searchWithCrawl(q, seedUrl, depth, keywords);
+// 3.2 處理通用美食字 (例如 "delicious") -> 權重給低一點 1.0
+// 你的 LanguageProcessor 已經有這個功能，保留即可
+List<String> enFoodWords = languageProcessor.getFoodKeywords("en");
+if (enFoodWords != null) {
+    for (String word : enFoodWords) {
+        scoringKeywords.add(new Keyword(word, 1.0)); // 擴充字給 1 分
+    }
+}
 
-            return results;
+            // ==========================================
+            // Step 4: 執行爬蟲與評分
+            // ==========================================
+            // 傳入的是英文網址 (seedUrl) 和 英文關鍵字 (scoringKeywords)
+            return searchService.searchWithCrawl(translatedQuery, seedUrl, depth, scoringKeywords);
 
         } catch (Exception e) {
             e.printStackTrace();
             return Collections.emptyList();
         }
-    }
-
-    /**
-     * 將查詢字串切成關鍵字
-     */
-    private List<Keyword> buildKeywordListFromQuery(String q) {
-        List<Keyword> keywords = new ArrayList<>();
-        if (q == null || q.isEmpty()) return keywords;
-
-        String[] terms = q.trim().split("\\s+");
-        for (String term : terms) {
-            if (!term.isEmpty()) {
-                keywords.add(new Keyword(term, 1.0));
-            }
-        }
-        return keywords;
     }
 }
