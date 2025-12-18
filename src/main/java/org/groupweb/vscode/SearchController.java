@@ -89,6 +89,16 @@ for (String token : coreTokens) {
     }
 }
 
+// 3.2 加入 Google 相關搜尋詞，權重 1.0
+GoogleQuery googleQuery = new GoogleQuery();
+List<String> relatedKeywords = googleQuery.fetchRelatedKeywords(translatedQuery);
+System.out.println("DEBUG: Google 相關搜尋詞 -> " + relatedKeywords);
+    if (relatedKeywords != null) {
+        for (String relatedWord : relatedKeywords) {
+            scoringKeywords.add(new Keyword(relatedWord, 1.0));
+        }
+        }
+
 // 3.2 處理通用美食字 (例如 "delicious") -> 權重給低一點 1.0
 // 你的 LanguageProcessor 已經有這個功能，保留即可
 List<String> enFoodWords = languageProcessor.getFoodKeywords("en");
