@@ -18,7 +18,7 @@ public class LlmService {
         // 1. 基本防呆
         if (userInput == null || userInput.trim().isEmpty()) return "food";
 
-        // 使用 gemini-1.5-flash (目前最穩定且免費)
+        // 使用 gemini-2.5-flash (目前最穩定且免費)
         String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
 
         // 2. 設定 Prompt：教 AI 區分亂碼、非食物和食物
@@ -39,6 +39,7 @@ public class LlmService {
                         // ★★★ Rule 4: 亂碼時隨機生成食物 ★★★
                         "4. **Gibberish/Random**: If input is pure gibberish, random characters, or just numbers (e.g., 'asdf', '12345'), **IGNORE the input and randomly pick ONE popular food name** in English (e.g., 'Pizza', 'Burger', 'Sushi', 'Ramen', 'Tacos').\n" +
                         "   - Example: Input 'asdfg' -> Output 'Burger delicious restaurant'.\n" +
+                      
 
                         "Output ONLY the final space-separated English string, no explanation.";
 

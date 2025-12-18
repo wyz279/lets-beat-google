@@ -38,6 +38,7 @@ public class GoogleQuery {
         if (apiKey == null || apiKey.isEmpty() || cx == null || cx.isEmpty()) return results;
 
         try {
+            
             String q = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
             String apiUrl = "https://www.googleapis.com/customsearch/v1?key=" + apiKey +
                     "&cx=" + cx + "&num=10&q=" + q + "&hl=auto";
