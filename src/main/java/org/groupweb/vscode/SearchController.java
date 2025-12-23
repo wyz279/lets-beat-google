@@ -26,15 +26,33 @@ public class SearchController {
      * 一般搜尋 (不爬蟲)
      */
     @GetMapping("/search")
-    public Map<String, String> search(@RequestParam(name = "q") String q) {
-        if (q == null || q.trim().isEmpty()) return Collections.emptyMap();
-        
+    public List<Map<String, Object>> search(@RequestParam(name = "q") String q) {
+        if (q == null || q.trim().isEmpty()) return Collections.emptyList();
+
         // 1. LLM 翻譯：把 "火鍋" -> "Hot Pot"
         String translatedQuery = llmService.translateToEnglishSearchTerm(q);
         System.out.println("DEBUG: LLM 翻譯 [" + q + "] -> [" + translatedQuery + "]");
 
-        // 2. 用英文去搜
-        return searchService.searchAsMap(translatedQuery);
+        // 2. 用英文去搜並組裝前端需要的欄位
+        List<Map<String, String>> rawResults = searchService.search(translatedQuery);
+        List<Map<String, Object>> enriched = new ArrayList<>();
+
+        for (int i = 0; i < rawResults.size(); i++) {
+            Map<String, String> item = rawResults.get(i);
+            Map<String, Object> dto = new LinkedHashMap<>();
+
+            dto.put("title", item.getOrDefault("title", ""));
+            dto.put("link", item.getOrDefault("link", ""));
+            dto.put("snippet", item.getOrDefault("snippet", ""));
+            dto.put("date", item.getOrDefault("date", ""));
+
+            double score = Math.max(0.0, 100.0 - i * 2.5); // 簡單排名分數
+            dto.put("score", score);
+
+            enriched.add(dto);
+        }
+
+        return enriched;
     }
 
     /**
